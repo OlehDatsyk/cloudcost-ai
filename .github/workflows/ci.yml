@@ -120,6 +120,18 @@ jobs:
           for key in env:
               assert not any(w in key for w in ("AWS_", "AZURE_", "GOOGLE_", "GCP_CREDENTIALS")), f"cloud credentials do not belong in render.yaml: {key}"
           print("render.yaml OK")
+          ext = yaml.safe_load(open("render-external-db.yaml"))
+          assert "databases" not in ext, "the external-DB Blueprint must not create a Render database"
+          assert all(s["plan"] == "free" for s in ext["services"])
+          xenv = {e["key"]: e for e in ext["services"][0]["envVars"]}
+          assert xenv["DATABASE_URL"].get("sync") is False and "value" not in xenv["DATABASE_URL"], "DATABASE_URL must be entered in Render"
+          for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"):
+              assert xenv[key].get("sync") is False and "value" not in xenv[key]
+          assert xenv["JWT_SECRET_KEY"].get("generateValue") is True
+          assert xenv["SECRETS_ENCRYPTION_KEY"].get("generateValue") is True
+          same = {k for k in env if k != "DATABASE_URL"}
+          assert same == {k for k in xenv if k != "DATABASE_URL"}, "both Blueprints must set the same variables"
+          print("render-external-db.yaml OK")
           PY
           printf 'JWT_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nSECRETS_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" > .env
           docker compose config -q && echo "docker-compose.yml OK"

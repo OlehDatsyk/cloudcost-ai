@@ -165,6 +165,16 @@ See [`.env.example`](.env.example) for every setting with comments. The most imp
 3. Optionally add an AI key under the service's **Environment** tab.
 4. Check it: open `https://<service>.onrender.com/api/health/ready`, then run `python backend/scripts/smoke_test.py https://<service>.onrender.com`.
 
+### With an external free database (Neon)
+
+Render allows one free PostgreSQL per account. If yours is already in use, or you want data to outlive Render's 30-day free database, use `render-external-db.yaml` instead:
+
+1. Create a free project at [neon.tech](https://neon.tech) (PostgreSQL 17, a region close to your Render region). In **Connect**, turn **off** "Connection pooling" and copy the **direct** connection string (`postgresql://…neon.tech/neondb?sslmode=require…`).
+2. In Render: **New → Blueprint**, pick the repository, and set **Blueprint Path** to `render-external-db.yaml`.
+3. Paste the connection string into `DATABASE_URL` when Render asks, then click **Deploy**. Migrations run automatically.
+
+The direct (non-pooled) string is recommended because migrations and the app use session features that transaction poolers do not support. Neon Free suspends the database when idle; the app reconnects automatically. Its storage is 0.5 GB.
+
 Free-plan limits: the service sleeps after 15 minutes idle (the first request then takes about a minute), and the free database expires after 30 days and holds 1 GB. Set `REGISTRATION_ENABLED=false` after creating your own account if the instance should stay private.
 
 ## 9. Troubleshooting

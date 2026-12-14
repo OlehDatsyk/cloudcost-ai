@@ -69,7 +69,7 @@ backend/   FastAPI app (app/), Alembic migrations, tests (137), scripts (smoke t
 frontend/  React app (src/pages, src/components, src/lib), Vitest tests
 samples/   synthetic billing files: generic multi-cloud, USD account, and one per provider format
 docker/    container entrypoint (migrations, then uvicorn)
-render.yaml, docker-compose.yml, Dockerfile, .github/workflows/ci.yml
+render.yaml (Render DB), render-external-db.yaml (e.g. Neon), docker-compose.yml, Dockerfile, .github/workflows/ci.yml
 ```
 
 ## Tests and checks
