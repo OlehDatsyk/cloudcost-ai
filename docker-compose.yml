@@ -1,0 +1,47 @@
+# Local / self-hosted stack: PostgreSQL and the app (API + web UI on one port).
+#   docker compose up --build      -> http://localhost:8101
+# Secrets come from .env (copy .env.example; the Start App scripts generate one for you).
+# `docker compose down` keeps all data; `docker compose down -v` deletes the database.
+name: cloudcost-ai
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cloudcost
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_DB: cloudcost
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudcost -d cloudcost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://cloudcost:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}@db:5432/cloudcost
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?Set SECRETS_ENCRYPTION_KEY in .env (see .env.example)}
+      FRONTEND_URL: http://localhost:${CC_PORT:-8101}
+      BACKEND_URL: http://localhost:${CC_PORT:-8101}
+      # Plain http on localhost: allow the refresh cookie without the Secure flag.
+      COOKIE_SECURE: "false"
+    mem_limit: 1g
+    pids_limit: 256
+    ports:
+      - "127.0.0.1:${CC_PORT:-8101}:8000"
+
+volumes:
+  pgdata:

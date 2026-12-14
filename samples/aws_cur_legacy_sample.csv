@@ -1,0 +1,6 @@
+identity/LineItemId,identity/TimeInterval,lineItem/UsageAccountId,lineItem/LineItemType,lineItem/UsageStartDate,lineItem/ProductCode,lineItem/UsageAmount,lineItem/CurrencyCode,lineItem/UnblendedCost,lineItem/ResourceId,product/ProductName,product/regionCode,pricing/unit,resourceTags/user:Team
+a1,2026-11-01T00:00:00Z/2026-11-02T00:00:00Z,123456789012,Usage,2026-11-01T00:00:00Z,AmazonEC2,24,USD,10.0000000001,i-1,Amazon Elastic Compute Cloud,eu-west-2,Hrs,web
+a2,2026-11-01T00:00:00Z/2026-11-02T00:00:00Z,123456789012,Credit,2026-11-01T00:00:00Z,AmazonEC2,0,USD,-2.5,,Amazon Elastic Compute Cloud,,,
+a3,2026-11-01T00:00:00Z/2026-11-02T00:00:00Z,123456789012,Tax,2026-11-01T00:00:00Z,AmazonEC2,0,USD,1.2,,Amazon Elastic Compute Cloud,,,
+a4,2026-11-01T00:00:00Z/2026-11-02T00:00:00Z,123456789012,Refund,2026-11-01T00:00:00Z,AmazonS3,0,USD,-0.75,,Amazon Simple Storage Service,,,
+a5,2026-11-01T00:00:00Z/2026-11-02T00:00:00Z,123456789012,SavingsPlanNegation,2026-11-01T00:00:00Z,AmazonEC2,0,USD,-1,,Amazon Elastic Compute Cloud,,,

@@ -1,0 +1,5 @@
+BilledCost,BillingCurrency,ChargePeriodStart,ServiceName,ProviderName,SubAccountId,RegionId,ChargeCategory,ResourceId,ConsumedQuantity,ConsumedUnit,Tags
+5.00,USD,2026-11-05T00:00:00Z,Amazon EC2,AWS,1111,us-east-1,Usage,i-9,10,Hours,"{""app"":""api""}"
+-1.00,USD,2026-11-05T00:00:00Z,Amazon EC2,AWS,1111,,Credit,,,,
+2.00,USD,2026-11-05T00:00:00Z,Virtual Machines,Microsoft,sub-1,eastus,Usage,vm-2,1,Hours,
+1.00,USD,2026-11-05T00:00:00Z,Cloud Storage,Google Cloud,proj-x,,Usage,,,,

@@ -1,0 +1,3 @@
+Date,SubscriptionId,SubscriptionName,MeterCategory,ResourceId,ResourceLocation,Quantity,UnitOfMeasure,CostInBillingCurrency,BillingCurrencyCode,ChargeType,Tags
+11/03/2026,0b1f6471-1bf0-4dda-aec3-111111111111,Prod,Virtual Machines,/subscriptions/x/vm1,uksouth,24,1 Hour,4.80,GBP,Usage,"""team"": ""web"""
+11/03/2026,0b1f6471-1bf0-4dda-aec3-111111111111,Prod,Storage,/subscriptions/x/st1,uksouth,10,1 GB/Month,0.20,GBP,Usage,

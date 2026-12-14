@@ -1,0 +1,3 @@
+billing_account_id,service.description,sku.id,usage_start_time,project.id,project.name,location.region,cost,currency,usage.amount,usage.unit,credits,cost_type,labels
+01ABCD,Compute Engine,sku1,2026-11-04 03:00:00 UTC,proj-a,Project A,europe-west2,7.25,GBP,3600,seconds,"[{""name"":""SUD"",""amount"":-1.25}]",regular,"[{""key"":""team"",""value"":""data""}]"
+01ABCD,Compute Engine,tax,2026-11-04 03:00:00 UTC,proj-a,Project A,,0.5,GBP,,,[],tax,[]
