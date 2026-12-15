@@ -38,5 +38,6 @@ First public release.
 ### Verified
 - 139 backend tests, 12 frontend tests, lint, type checks, bandit, migrations up/down/drift, production build.
 - Docker smoke test: 24 of 24 checks passed.
+- Live on Render's free plan (shared database, own schema) since 15 Dec 2026: smoke test 24 of 24 passed.
 - Performance run with 200,000-row synthetic imports (see PROJECT_REVIEW.md).
 - Not verified against real cloud accounts or real AI providers (simulated responses and fakes only).

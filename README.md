@@ -14,6 +14,8 @@ It **never changes cloud infrastructure**. It only reads billing data.
 [![CI](https://github.com/OlehDatsyk/cloudcost-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/OlehDatsyk/cloudcost-ai/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688) ![React 19](https://img.shields.io/badge/React-19-61dafb) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo:** <https://cloudcost-ai-kn6q.onrender.com> (Render free plan: the first request after 15 idle minutes takes about a minute while it wakes up). Create an account and import `samples/synthetic_multi_cloud_gbp.csv`. Please upload synthetic data only.
+
 > All data in this repository is **synthetic**. No real billing data, cloud credentials or account identifiers are included.
 
 ## What it does

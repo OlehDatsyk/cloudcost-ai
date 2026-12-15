@@ -138,6 +138,8 @@ The Render Blueprint lowers the limits for the 512 MB free instance: one import 
 | Alembic up / down / up / check | OK, no drift |
 | Frontend: ESLint, tsc, Vitest (12), Vite build | all pass |
 | Docker Compose + smoke test (24 checks) | **24/24 passed** |
+| Docker smoke test with `DB_SCHEMA=cloudcost` beside same-named tables | **24/24 passed** |
+| Live Render deployment (https://cloudcost-ai-kn6q.onrender.com, 15 Dec 2026): smoke test | **24/24 passed**; HSTS, CSP and other security headers present |
 | Manual UI pass (overview, anomalies, forecast, budgets/alerts, AI analysis, imports, accounts) | OK; one cosmetic fix (percentage wrapping) |
 
 ## 9. Limitations
