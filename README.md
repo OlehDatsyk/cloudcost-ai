@@ -65,18 +65,18 @@ PostgreSQL 17  (NUMERIC(24,10) amounts, JSONB tags, per-workspace unique dedupe 
 ## Project layout
 
 ```
-backend/   FastAPI app (app/), Alembic migrations, tests (138), scripts (smoke test, sample generator)
+backend/   FastAPI app (app/), Alembic migrations, tests (139), scripts (smoke test, sample generator)
 frontend/  React app (src/pages, src/components, src/lib), Vitest tests
 samples/   synthetic billing files: generic multi-cloud, USD account, and one per provider format
 docker/    container entrypoint (migrations, then uvicorn)
-render.yaml (Render DB), render-external-db.yaml (e.g. Neon), docker-compose.yml, Dockerfile, .github/workflows/ci.yml
+render.yaml (Render DB), render-shared-db.yaml (existing Render DB, own schema), render-external-db.yaml (e.g. Neon), docker-compose.yml, Dockerfile, .github/workflows/ci.yml
 ```
 
 ## Tests and checks
 
 | Check | Result (14 Dec 2026) |
 |---|---|
-| Backend `pytest`: 138 tests (ingest 45, analytics 27, providers 22, AI 19, security 17, samples 8) | ✅ all pass |
+| Backend `pytest`: 139 tests (ingest 45, analytics 27, providers 22, AI 19, security 18, samples 8) | ✅ all pass |
 | `ruff check`, `ruff format --check`, `mypy app` (48 files), `bandit -ll` | ✅ clean |
 | Alembic upgrade → downgrade → upgrade → `alembic check` (no drift) | ✅ |
 | Frontend ESLint, `tsc`, Vitest (12 tests), production build | ✅ |

@@ -301,3 +301,62 @@ def test_production_refuses_to_start_without_its_settings(monkeypatch: pytest.Mo
             kwargs[key] = value
         with pytest.raises(ValidationError, match=message):
             Settings(_env_file=None, **kwargs)
+
+
+def test_db_schema_keeps_cloudcost_tables_apart_in_a_shared_database() -> None:
+    """DB_SCHEMA lets CloudCost share one PostgreSQL database with another app (e.g. one free Render database)."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from pydantic import ValidationError
+    from sqlalchemy import create_engine, text
+
+    from app.config import Settings
+
+    for bad in ("Public;drop", "pg_catalog", "a-b", "1abc"):
+        with pytest.raises(ValidationError, match="DB_SCHEMA"):
+            Settings(_env_file=None, db_schema=bad)
+    assert Settings(_env_file=None, db_schema="  ").db_schema is None
+
+    schema = "cc_schema_check"
+    url = os.environ["DATABASE_URL"]
+    admin = create_engine(url)
+    with admin.begin() as conn:
+        conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+    try:
+        env = {**os.environ, "DB_SCHEMA": schema}
+        backend = Path(__file__).resolve().parents[1]
+        done = subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            cwd=backend,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 0, done.stderr[-2000:]
+        with admin.connect() as conn:
+            tables = set(
+                conn.scalars(
+                    text("SELECT table_name FROM information_schema.tables WHERE table_schema = :s"),
+                    {"s": schema},
+                )
+            )
+            # The same table names already exist in the default schema (the test database): no clash.
+            assert {"alembic_version", "users", "workspaces", "cost_records"} <= tables
+            assert (
+                conn.scalar(text("SELECT count(*) FROM information_schema.tables WHERE table_name = 'users'"))
+                == 2
+            )
+        settings = Settings(_env_file=None, database_url=url, db_schema=schema)
+        engine = create_engine(settings.database_url, connect_args=settings.db_connect_args())
+        with engine.connect() as conn:
+            assert conn.scalar(text("SELECT current_schema()")) == schema
+            assert conn.scalar(text("SELECT version_num FROM alembic_version"))
+            assert conn.scalar(text("SELECT count(*) FROM users")) == 0
+        engine.dispose()
+    finally:
+        with admin.begin() as conn:
+            conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        admin.dispose()

@@ -5,6 +5,7 @@ Nothing here is a secret by default: every key, password and token comes from th
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from typing import Literal
 
@@ -36,6 +37,9 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = DEV_DATABASE_URL
+    # Optional PostgreSQL schema for all CloudCost tables. Lets CloudCost share a database with another app
+    # (e.g. a single free Render PostgreSQL) without any table clashing. Empty = the database's default schema.
+    db_schema: str | None = None
     db_pool_size: int = 5
     db_max_overflow: int = 5
 
@@ -114,6 +118,20 @@ class Settings(BaseSettings):
             if value.startswith(prefix):
                 return "postgresql+psycopg://" + value[len(prefix) :]
         return value
+
+    @field_validator("db_schema")
+    @classmethod
+    def _check_schema(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        if not value:
+            return None
+        if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", value) or value.startswith("pg_"):
+            raise ValueError("DB_SCHEMA must be a lowercase PostgreSQL identifier (letters, digits, _)")
+        return value
+
+    def db_connect_args(self) -> dict[str, str]:
+        """psycopg connection arguments: every connection works inside DB_SCHEMA when it is set."""
+        return {"options": f"-csearch_path={self.db_schema}"} if self.db_schema else {}
 
     @model_validator(mode="after")
     def _render_defaults(self) -> Settings:

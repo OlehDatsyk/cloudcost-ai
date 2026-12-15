@@ -133,7 +133,7 @@ The Render Blueprint lowers the limits for the 512 MB free instance: one import 
 
 | Suite | Result |
 |---|---|
-| Backend pytest: 138 tests | **138 passed** |
+| Backend pytest: 139 tests | **139 passed** |
 | ruff, ruff format, mypy (48 files), bandit | clean |
 | Alembic up / down / up / check | OK, no drift |
 | Frontend: ESLint, tsc, Vitest (12), Vite build | all pass |

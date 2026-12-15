@@ -65,6 +65,8 @@ A test (`test_codebase_has_no_infrastructure_changing_calls`) scans the code for
 
 ## Known limitations
 
+- With `render-shared-db.yaml` (or any shared `DB_SCHEMA` setup), CloudCost and the other app use the same database user, so either app's credentials can read the other's schema. Use it for demos with synthetic data only.
+
 - Rate limiting is in memory: correct for one instance, but not shared across several instances.
 - No multi-factor authentication or single sign-on.
 - The provider adapters are tested against simulated provider responses only. See [PROJECT_REVIEW.md](PROJECT_REVIEW.md).

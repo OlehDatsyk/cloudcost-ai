@@ -2,7 +2,10 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.1] - 2026-12-15
+## [1.0.2] - 2026-12-15
+
+### Added
+- `DB_SCHEMA` setting and `render-shared-db.yaml`: CloudCost can share an existing free Render PostgreSQL with another app, in its own schema, so it deploys for $0 when the account's one free database is already in use.
 
 ### Fixed
 - In production the app now refuses to start without `DATABASE_URL`, with a clear message, instead of trying the local development database (found during the first Render deploy).
@@ -33,7 +36,7 @@ First public release.
 - Mypy and ruff findings, including an invalid formatter suppression comment.
 
 ### Verified
-- 138 backend tests, 12 frontend tests, lint, type checks, bandit, migrations up/down/drift, production build.
+- 139 backend tests, 12 frontend tests, lint, type checks, bandit, migrations up/down/drift, production build.
 - Docker smoke test: 24 of 24 checks passed.
 - Performance run with 200,000-row synthetic imports (see PROJECT_REVIEW.md).
 - Not verified against real cloud accounts or real AI providers (simulated responses and fakes only).

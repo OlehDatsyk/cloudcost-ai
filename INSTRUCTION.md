@@ -156,6 +156,7 @@ See [`.env.example`](.env.example) for every setting with comments. The most imp
 | `MAX_IMPORT_BYTES` / `MAX_IMPORT_UNCOMPRESSED_BYTES` / `MAX_IMPORT_ROWS` | 50 MB / 200 MB / 500k | Import limits |
 | `PROVIDER_MAX_SYNC_DAYS` | 93 | Largest sync range |
 | `ANOMALY_Z_THRESHOLD`, `ANOMALY_MIN_PCT_CHANGE`, `ANOMALY_MIN_HISTORY_DAYS` | 3.5 / 20 / 14 | Anomaly sensitivity. The minimum amount is set per workspace. |
+| `DB_SCHEMA` | empty | Put all CloudCost tables in this PostgreSQL schema, to share a database with another app |
 | `REGISTRATION_ENABLED` | true | Set it to false to close sign-ups |
 
 ## 8. Deploying to Render (free plan)
@@ -164,6 +165,12 @@ See [`.env.example`](.env.example) for every setting with comments. The most imp
 2. In Render: **New → Blueprint**, pick the repository, then **Apply**. `render.yaml` creates a free web service and a free PostgreSQL database, and generates `JWT_SECRET_KEY` and `SECRETS_ENCRYPTION_KEY`.
 3. Optionally add an AI key under the service's **Environment** tab.
 4. Check it: open `https://<service>.onrender.com/api/health/ready`, then run `python backend/scripts/smoke_test.py https://<service>.onrender.com`.
+
+### Sharing an existing free Render database (`render-shared-db.yaml`)
+
+Render allows one active free PostgreSQL per account. If it is already used by another app, `render-shared-db.yaml` puts CloudCost into that same database, in its own schema (`DB_SCHEMA=cloudcost`), so the two apps' tables never clash. Render fills in `DATABASE_URL` itself, so nobody types a password. Change `apiatlas-db` in the file to your database's name.
+
+Trade-offs, acceptable for a $0 demo with synthetic data: both apps share the database's 1 GB, its connection limit and its 30-day free-tier expiry, and each app's credentials can reach the other's schema. For real billing data, give CloudCost its own database.
 
 ### With an external free database (Neon)
 
