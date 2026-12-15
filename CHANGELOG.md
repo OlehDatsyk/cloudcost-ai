@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+- In production the app now refuses to start without `DATABASE_URL`, with a clear message, instead of trying the local development database (found during the first Render deploy).
+
 ## [1.0.0] - 2026-12-14
 
 First public release.
@@ -28,7 +33,7 @@ First public release.
 - Mypy and ruff findings, including an invalid formatter suppression comment.
 
 ### Verified
-- 137 backend tests, 12 frontend tests, lint, type checks, bandit, migrations up/down/drift, production build.
+- 138 backend tests, 12 frontend tests, lint, type checks, bandit, migrations up/down/drift, production build.
 - Docker smoke test: 24 of 24 checks passed.
 - Performance run with 200,000-row synthetic imports (see PROJECT_REVIEW.md).
 - Not verified against real cloud accounts or real AI providers (simulated responses and fakes only).

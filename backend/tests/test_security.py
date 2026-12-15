@@ -8,6 +8,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -274,3 +275,29 @@ def test_markdown_report_escapes_imported_text(account: Account) -> None:
     account.import_rows([row("2026-11-01", "5", service="<script>alert(1)</script>|x")])
     md = account.get("/reports/summary.md").text
     assert "<script>" not in md and "\\<script\\>" in md
+
+
+def test_production_refuses_to_start_without_its_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    for var in ("DATABASE_URL", "JWT_SECRET_KEY", "SECRETS_ENCRYPTION_KEY", "APP_ENV"):
+        monkeypatch.delenv(var, raising=False)
+    good = {
+        "app_env": "production",
+        "database_url": "postgresql://u:p@db.example.com:5432/cloudcost?sslmode=require",
+        "jwt_secret_key": "x" * 40,
+        "secrets_encryption_key": "y" * 40,
+    }
+    assert Settings(_env_file=None, **good).database_url.startswith("postgresql+psycopg://")
+    for key, value, message in (
+        ("database_url", None, "DATABASE_URL"),
+        ("jwt_secret_key", "short", "JWT_SECRET_KEY"),
+        ("secrets_encryption_key", "", "SECRETS_ENCRYPTION_KEY"),
+    ):
+        kwargs = {k: v for k, v in good.items() if not (k == key and value is None)}
+        if value is not None:
+            kwargs[key] = value
+        with pytest.raises(ValidationError, match=message):
+            Settings(_env_file=None, **kwargs)

@@ -17,6 +17,9 @@ DEV_JWT_SECRET = "dev-only-insecure-secret-change-me-0123456789"  # noqa: S105
 AIProviderName = Literal["auto", "none", "openai", "anthropic", "gemini"]
 
 
+DEV_DATABASE_URL = "postgresql+psycopg://cloudcost:cloudcost@127.0.0.1:5467/cloudcost"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
@@ -32,7 +35,7 @@ class Settings(BaseSettings):
     run_migrations_on_start: bool = False
 
     # Database
-    database_url: str = "postgresql+psycopg://cloudcost:cloudcost@127.0.0.1:5467/cloudcost"
+    database_url: str = DEV_DATABASE_URL
     db_pool_size: int = 5
     db_max_overflow: int = 5
 
@@ -125,6 +128,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _checks(self) -> Settings:
         if self.app_env == "production":
+            if self.database_url == DEV_DATABASE_URL or not self.database_url.strip():
+                raise ValueError(
+                    "DATABASE_URL must be set in production (the PostgreSQL connection string, e.g. from Render or Neon)"
+                )
             if self.jwt_secret_key == DEV_JWT_SECRET or len(self.jwt_secret_key) < 32:
                 raise ValueError("JWT_SECRET_KEY must be set to a random value of at least 32 characters")
             if not (self.secrets_encryption_key or "").strip():
